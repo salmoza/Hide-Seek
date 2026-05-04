@@ -200,33 +200,161 @@
 
 /* ── Payoff matrix ─────────────────────────────── */
 .payoff-matrix {
-    -fx-padding: 16;
+    -fx-padding: 20;
     -fx-alignment: center;
+    -fx-background-color: transparent;
+    -fx-border-radius: 14;
+    -fx-background-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 12, 0.2, 0, 4);
+}
+
+.payoff-matrix .matrix-grid {
+    -fx-background-color: transparent;
 }
 
 .matrix-corner,
 .matrix-header,
 .matrix-cell {
     -fx-alignment: center;
-    -fx-min-width: 56px;
-    -fx-min-height: 40px;
-    -fx-padding: 8 12 8 12;
+    -fx-min-width: 64px;
+    -fx-min-height: 44px;
+    -fx-padding: 10 14 10 14;
     -fx-background-radius: 10;
     -fx-border-radius: 10;
     -fx-font-size: 14px;
+    -fx-font-family: "JetBrains Mono", "Courier New", monospace;
 }
 
 .matrix-corner,
 .matrix-header {
-    -fx-background-color: #17171d;
-    -fx-border-color: #343447;
-    -fx-text-fill: #e8e8f0;
+    -fx-background-color: linear-gradient(to bottom, #1a1a20, #15151a);
+    -fx-border-color: #3b3b4a;
+    -fx-text-fill: #f0f0f8;
     -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 6, 0.0, 0, 2);
 }
 
 .matrix-cell {
-    -fx-background-color: #0f0f14;
-    -fx-border-color: #2c2c3a;
-    -fx-text-fill: #d7d7e6;
+    -fx-background-color: rgba(15,15,20,0.6);
+    -fx-border-color: rgba(255,255,255,0.04);
+    -fx-text-fill: #e6e6ee;
 }
 
+.matrix-cell-positive {
+    -fx-background-color: linear-gradient(to bottom, #2ea463, #268d52);
+    -fx-border-color: rgba(60,200,120,0.25);
+    -fx-effect: dropshadow(gaussian, rgba(46,164,99,0.12), 8, 0.2, 0, 2);
+}
+
+.matrix-cell-negative {
+    -fx-background-color: linear-gradient(to bottom, #e0737a, #c85860);
+    -fx-border-color: rgba(224,108,117,0.25);
+    -fx-effect: dropshadow(gaussian, rgba(224,108,117,0.12), 8, 0.2, 0, 2);
+}
+
+.matrix-cell-zero {
+    -fx-background-color: linear-gradient(to bottom, #3b3f46, #2f3136);
+    -fx-border-color: rgba(255,255,255,0.03);
+}
+
+.matrix-cell:hover {
+    -fx-border-color: rgba(255,255,255,0.18);
+    -fx-scale-x: 1.03;
+    -fx-scale-y: 1.03;
+}
+
+.matrix-header {
+    -fx-padding: 12 18 12 18;
+}
+
+.payoff-matrix .matrix-wrap {
+    -fx-background-color: #0e0e12;
+    -fx-padding: 12;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+/* ── LP view ───────────────────────────────────── */
+.lp-value-label {
+    -fx-text-fill: #f0f0f8;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.lp-strategy-box {
+    -fx-background-color: #0f0f14;
+    -fx-border-color: #2d2d3a;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 12;
+    -fx-pref-width: 280;
+}
+
+.lp-strategy-row {
+    -fx-alignment: center-left;
+}
+
+.lp-probability-label {
+    -fx-text-fill: #d7d7e6;
+    -fx-font-size: 14px;
+    -fx-background-color: #17171f;
+    -fx-border-color: #343447;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12 10 12;
+}
+
+.lp-formulation-line {
+    -fx-text-fill: #d7d7e6;
+    -fx-font-size: 14px;
+    -fx-wrap-text: true;
+}
+
+/* ── LP formulation (refined) ───────────────────── */
+.lp-objective {
+    -fx-text-fill: #f4f4fb;
+    -fx-font-size: 22px;
+    -fx-font-weight: 700;
+    -fx-font-family: "JetBrains Mono", "Courier New", monospace;
+    -fx-padding: 6 0 6 0;
+}
+
+.lp-constraints {
+    -fx-padding: 14;
+    -fx-background-color: rgba(12, 12, 18, 0.7);
+    -fx-border-color: rgba(255, 255, 255, 0.06);
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.lp-constraint-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+    -fx-padding: 10 12 10 12;
+    -fx-border-color: rgba(255, 255, 255, 0.05);
+    -fx-border-width: 0 0 1 0;
+}
+
+.lp-term {
+    -fx-text-fill: #d7d7e6;
+    -fx-font-size: 15px;
+    -fx-font-family: "JetBrains Mono", "Courier New", monospace;
+}
+
+.lp-rel {
+    -fx-text-fill: #d0ccff;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 8 0 8;
+}
+
+.lp-rhs {
+    -fx-text-fill: #f0f0f8;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 7 12 7 12;
+}
