@@ -1,6 +1,7 @@
 module com.example.hideseek {
     requires javafx.controls;
     requires javafx.fxml;
+    requires com.example.lpsolver;
 
 
     opens com.example.hideseek to javafx.fxml;
