@@ -15,6 +15,10 @@ import java.util.List;
 public class LPView extends VBox {
 
     public LPView(LP lp) {
+        this(lp, "x");
+    }
+
+    public LPView(LP lp, String variableSymbol) {
         getStyleClass().add("root");
         setSpacing(12);
         setPadding(new Insets(18));
@@ -31,13 +35,13 @@ public class LPView extends VBox {
         VBox constraintsBox = new VBox(6);
         constraintsBox.getStyleClass().add("lp-constraints");
         for (Constraint c : lp.constraints()) {
-            constraintsBox.getChildren().add(renderConstraint(c));
+            constraintsBox.getChildren().add(renderConstraint(c, variableSymbol));
         }
 
         getChildren().addAll(container, constraintsBox);
     }
 
-    private HBox renderConstraint(Constraint c) {
+    private HBox renderConstraint(Constraint c, String variableSym) {
         HBox constraint = new HBox(6);
         constraint.setAlignment(Pos.CENTER_LEFT);
         constraint.getStyleClass().add("lp-constraint-row");
@@ -54,7 +58,7 @@ public class LPView extends VBox {
         for (int i = 1; i < c.coefficients().length; i++) {
             double coefficient = c.coefficients()[i];
             if (coefficient == 0) continue;
-            String var = "x" + toSubscript(i);
+            String var = variableSym + toSubscript(i);
             String text;
             if (coefficient == 1) text = "+ " + var;
             else if (coefficient == -1) text = "- " + var;
@@ -80,7 +84,7 @@ public class LPView extends VBox {
         return constraint;
     }
 
-    private String toSubscript(int n) {
+    protected String toSubscript(int n) {
         String digits = String.valueOf(n);
         StringBuilder sb = new StringBuilder();
         for (char ch : digits.toCharArray()) {
