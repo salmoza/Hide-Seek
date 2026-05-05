@@ -15,7 +15,7 @@ public class LPSolutionView extends VBox {
         Label title = new Label("LP Solution");
         title.getStyleClass().add("title-label");
 
-        LPView lpView = new LPView(lp);
+        LPView lpView = new LPView(lp, variableSymbol);
 
         Label solutionTitle = new Label("Optimal Solution");
         solutionTitle.getStyleClass().add("section-label");

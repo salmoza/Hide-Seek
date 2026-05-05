@@ -41,6 +41,7 @@ public class LPView extends VBox {
         getChildren().addAll(container, constraintsBox);
     }
 
+    // TODO handle first term
     private HBox renderConstraint(Constraint c, String variableSym) {
         HBox constraint = new HBox(6);
         constraint.setAlignment(Pos.CENTER_LEFT);
@@ -54,6 +55,7 @@ public class LPView extends VBox {
             lam.getStyleClass().add("lp-term");
             constraint.getChildren().add(lam);
         }
+
 
         for (int i = 1; i < c.coefficients().length; i++) {
             double coefficient = c.coefficients()[i];

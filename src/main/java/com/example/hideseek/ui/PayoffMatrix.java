@@ -13,7 +13,7 @@ public class PayoffMatrix extends GridPane {
         String playerHeader = role == PlayerRole.HIDER ? "H" : "S";
         String computerHeader = role == PlayerRole.HIDER ? "S" : "H";
 
-        Label corner = new Label("%s//%s".formatted(playerHeader, computerHeader));
+        Label corner = new Label("%s\\%s".formatted(playerHeader, computerHeader));
         corner.getStyleClass().add("matrix-corner");
         this.add(corner, 0, 0);
 
