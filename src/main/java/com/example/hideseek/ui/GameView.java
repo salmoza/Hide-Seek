@@ -38,7 +38,7 @@ public class GameView extends VBox {
         this.setSpacing(12);
         this.setFillWidth(true);
 
-        resultView = new ResultView(configuration.role());
+        resultView = new ResultView(configuration.role(), controller);
         resultView.setMaxWidth(Double.MAX_VALUE);
 
         oneDimensionalWorld = new OneDimensionalWorld(configuration.n(), cellDifficulties, configuration.role());

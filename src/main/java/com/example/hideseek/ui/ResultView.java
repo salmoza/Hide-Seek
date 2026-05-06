@@ -1,5 +1,6 @@
 package com.example.hideseek.ui;
 
+import com.example.hideseek.controller.GameController;
 import com.example.hideseek.ui.config.PlayerRole;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -17,7 +18,7 @@ public class ResultView extends HBox {
     private Label TotalScoreComputer;
 
 
-    public ResultView(PlayerRole role) {
+    public ResultView(PlayerRole role, GameController controller) {
         this.setAlignment(Pos.CENTER);
         this.setSpacing(10);
         this.getStyleClass().add("result-view");
@@ -47,9 +48,7 @@ public class ResultView extends HBox {
         resetButton.getStyleClass().add("result-reset-btn");
 
         resetButton.setOnAction( e -> {
-            // reset the labels
-            update(0, 0, 0, 0);
-            // TODO call controller for reset
+            controller.resetScores();
 
         });
 
