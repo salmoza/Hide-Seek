@@ -28,6 +28,7 @@ public class SetupView extends VBox {
     Button generateGame;
 
     public SetupView() {
+        gameController = new GameController();
         getStyleClass().add("root");
         setSpacing(20);
         setPadding(new Insets(24));
