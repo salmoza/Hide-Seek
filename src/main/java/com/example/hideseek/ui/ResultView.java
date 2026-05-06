@@ -9,14 +9,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public class ResultView extends HBox {
-    private Label playerLabel;
     private Label playerRoundsWon;
     private Label playerTotalScore;
-
-    private Label computerLabel;
     private Label RoundsWonComputer;
     private Label TotalScoreComputer;
-
 
     public ResultView(PlayerRole role, GameController controller) {
         this.setAlignment(Pos.CENTER);
@@ -25,7 +21,7 @@ public class ResultView extends HBox {
 
         VBox playerCard = new VBox(12);
         playerCard.getStyleClass().add("result-card");
-        playerLabel = new Label(role.name());
+        Label playerLabel = new Label(role.name());
         playerLabel.getStyleClass().add("result-role-label");
         playerRoundsWon = new Label("Rounds Won : 0");
         playerRoundsWon.getStyleClass().add("result-stat-label");
@@ -33,10 +29,9 @@ public class ResultView extends HBox {
         playerTotalScore.getStyleClass().add("result-stat-label");
         playerCard.getChildren().addAll(playerLabel, playerRoundsWon, playerTotalScore);
 
-
         VBox computerCard = new VBox(12);
         computerCard.getStyleClass().add("result-card");
-        computerLabel = new Label(role == PlayerRole.HIDER ? PlayerRole.SEEKER.name() : PlayerRole.HIDER.name());
+        Label computerLabel = new Label(role == PlayerRole.HIDER ? PlayerRole.SEEKER.name() : PlayerRole.HIDER.name());
         computerLabel.getStyleClass().add("result-role-label");
         RoundsWonComputer = new Label("Rounds Won : 0");
         RoundsWonComputer.getStyleClass().add("result-stat-label");
@@ -44,19 +39,21 @@ public class ResultView extends HBox {
         TotalScoreComputer.getStyleClass().add("result-stat-label");
         computerCard.getChildren().addAll(computerLabel, RoundsWonComputer, TotalScoreComputer);
 
+        // Reset button — clears scores but keeps same world
         Button resetButton = new Button("Reset");
         resetButton.getStyleClass().add("result-reset-btn");
+        resetButton.setOnAction(e -> controller.resetScores());
 
-        resetButton.setOnAction( e -> {
-            controller.resetScores();
+        // New Game button — goes back to setup screen
+        Button newGameButton = new Button("New Game");
+        newGameButton.getStyleClass().add("result-reset-btn");
+        newGameButton.setOnAction(e -> controller.startNewGame());
 
-        });
-
-        this.getChildren().addAll(playerCard, computerCard, resetButton);
-
+        this.getChildren().addAll(playerCard, computerCard, resetButton, newGameButton);
     }
 
-    public void update(int playerRoundsWon , int playerTotalScore , int computerRoundsWon , int computerTotalScore) {
+    public void update(int playerRoundsWon, int playerTotalScore,
+                       int computerRoundsWon, int computerTotalScore) {
         this.playerRoundsWon.setText("Rounds Won : " + playerRoundsWon);
         this.playerTotalScore.setText("Total Score : " + playerTotalScore);
         this.RoundsWonComputer.setText("Rounds Won : " + computerRoundsWon);
