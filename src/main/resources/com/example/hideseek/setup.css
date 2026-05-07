@@ -509,3 +509,165 @@
     -fx-background-radius: 0 12 12 12;
     -fx-padding: 12;
 }
+
+/* ══════════════════════════════════════════════════
+   Round Result Popup
+   ══════════════════════════════════════════════════ */
+
+.round-popup {
+    -fx-background-color: #13131a;
+    -fx-border-color: rgba(255, 255, 255, 0.10);
+    -fx-border-width: 1;
+    -fx-border-radius: 18;
+    -fx-background-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.85), 48, 0.3, 0, 8);
+}
+
+/* ── Banner strip at top ─────────────────────────── */
+.popup-banner {
+    -fx-background-radius: 18 18 0 0;
+    -fx-min-width: 400;
+}
+
+.popup-banner-win {
+    -fx-background-color: linear-gradient(to right, #1a4a2e, #1f5c38);
+    -fx-border-color: rgba(80, 200, 120, 0.25);
+    -fx-border-width: 0 0 1 0;
+}
+
+.popup-banner-lose {
+    -fx-background-color: linear-gradient(to right, #4a1a1e, #5c1f24);
+    -fx-border-color: rgba(200, 80, 90, 0.25);
+    -fx-border-width: 0 0 1 0;
+}
+
+.popup-outcome-label {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-font-family: "JetBrains Mono", "Courier New", monospace;
+    -fx-wrap-text: true;
+    -fx-text-alignment: center;
+}
+
+.popup-banner-win-text {
+    -fx-text-fill: #7eeea0;
+}
+
+.popup-banner-lose-text {
+    -fx-text-fill: #f08090;
+}
+
+/* ── Body ────────────────────────────────────────── */
+.popup-body {
+    -fx-background-color: transparent;
+}
+
+/* ── Section titles ──────────────────────────────── */
+.popup-section-title {
+    -fx-text-fill: #7878a0;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-font-family: "JetBrains Mono", "Courier New", monospace;
+    -fx-padding: 0 0 2 0;
+}
+
+/* ── Moves box ───────────────────────────────────── */
+.popup-moves-box {
+    -fx-background-color: #0e0e14;
+    -fx-border-color: rgba(255, 255, 255, 0.07);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.popup-row-icon {
+    -fx-text-fill: #9090b8;
+    -fx-font-size: 14px;
+    -fx-min-width: 20;
+}
+
+.popup-row-text {
+    -fx-font-size: 15px;
+    -fx-font-family: "JetBrains Mono", "Courier New", monospace;
+    -fx-wrap-text: true;
+}
+
+.popup-move-player {
+    -fx-text-fill: #a8c8ff;
+}
+
+.popup-move-computer {
+    -fx-text-fill: #d0d0e8;
+}
+
+/* ── Proximity box ───────────────────────────────── */
+.popup-proximity-box {
+    -fx-background-color: #1e1800;
+    -fx-border-color: rgba(230, 160, 40, 0.30);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.popup-proximity {
+    -fx-text-fill: #e8aa44;
+    -fx-font-size: 14px;
+    -fx-font-family: "JetBrains Mono", "Courier New", monospace;
+}
+
+/* ── Score ───────────────────────────────────────── */
+.popup-score-amount {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-font-family: "JetBrains Mono", "Courier New", monospace;
+    -fx-padding: 8 0 8 0;
+}
+
+.popup-score-player {
+    -fx-text-fill: #7eeea0;
+}
+
+.popup-score-computer {
+    -fx-text-fill: #f08090;
+}
+
+/* ── Next Round button ───────────────────────────── */
+.popup-next-btn {
+    -fx-background-color: #5a4fcf;
+    -fx-text-fill: #f0f0ff;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-font-family: "JetBrains Mono", "Courier New", monospace;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14 0 14 0;
+    -fx-cursor: hand;
+}
+
+.popup-next-btn:hover {
+    -fx-background-color: #6a5fdf;
+}
+
+.popup-next-btn:pressed {
+    -fx-background-color: #4a3fbf;
+}
+
+/* ── Highlight cells on the world grid ───────────── */
+.world-cell-player-choice {
+    -fx-border-color: #a8c8ff !important;
+    -fx-border-width: 3 !important;
+    -fx-scale-x: 1.08;
+    -fx-scale-y: 1.08;
+}
+
+.world-cell-computer-choice {
+    -fx-border-color: #e0a0b0 !important;
+    -fx-border-width: 3 !important;
+    -fx-opacity: 0.75;
+}
+
+.world-cell-caught {
+    -fx-border-color: #f08090 !important;
+    -fx-border-width: 3 !important;
+    -fx-effect: dropshadow(gaussian, rgba(240, 128, 144, 0.6), 14, 0.4, 0, 0);
+}

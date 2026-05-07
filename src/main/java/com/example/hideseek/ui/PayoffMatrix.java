@@ -6,30 +6,33 @@ import javafx.scene.layout.GridPane;
 
 public class PayoffMatrix extends GridPane {
 
-    // the payoff will be represented from the human player point of view
-    // it is assumed that the payoff will be that way
+    // The payoff matrix is represented from the human player's point of view.
+    // Rows = human player's strategies, Columns = computer's strategies.
     public PayoffMatrix(double[][] payoffMatrix, PlayerRole role) {
         this.getStyleClass().add("payoff-matrix");
-        String playerHeader = role == PlayerRole.HIDER ? "H" : "S";
+        String playerHeader   = role == PlayerRole.HIDER ? "H" : "S";
         String computerHeader = role == PlayerRole.HIDER ? "S" : "H";
 
+        // Corner label: e.g. "H\S" when human is Hider
         Label corner = new Label("%s\\%s".formatted(playerHeader, computerHeader));
         corner.getStyleClass().add("matrix-corner");
         this.add(corner, 0, 0);
 
         for (int i = 1; i <= payoffMatrix.length; i++) {
-            Label header = new Label(playerHeader + (i));
-            header.getStyleClass().add("matrix-header");
-            this.add(header, 0, i);
+            // Row headers — human player's strategies (left column)
+            Label rowHeader = new Label(playerHeader + i);
+            rowHeader.getStyleClass().add("matrix-header");
+            this.add(rowHeader, 0, i);
 
-            header = new Label(playerHeader + (i));
-            header.getStyleClass().add("matrix-header");
-            this.add(header, i, 0);
+            // Column headers — computer's strategies (top row)
+            Label colHeader = new Label(computerHeader + i);
+            colHeader.getStyleClass().add("matrix-header");
+            this.add(colHeader, i, 0);
         }
 
         for (int i = 0; i < payoffMatrix.length; i++) {
             for (int j = 0; j < payoffMatrix[0].length; j++) {
-                Label cell = new Label("%s".formatted(payoffMatrix[i][j]));
+                Label cell = new Label("%.2f".formatted(payoffMatrix[i][j]));
                 cell.getStyleClass().add("matrix-cell");
                 this.add(cell, j + 1, i + 1);
             }

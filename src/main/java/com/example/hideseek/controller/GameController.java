@@ -18,30 +18,36 @@ import java.util.*;
 public class GameController {
 
     private GameWorld world;
-    private double[] computerProbabilities;
+    private double[]   computerProbabilities;
     private double[][] payoffMatrix;
     private InputConfiguration config;
 
-    private int playerRoundsWon = 0;
-    private int playerTotalScore = 0;
-    private int computerRoundsWon = 0;
-    private int computerTotalScore = 0;
+    // Scores kept as double to preserve fractional payoffs from proximity bonus
+    private int    playerRoundsWon   = 0;
+    private double playerTotalScore  = 0.0;
+    private int    computerRoundsWon = 0;
+    private double computerTotalScore = 0.0;
 
     private GameView gameView;
 
     public void handleInputConfig(InputConfiguration configuration) {
         this.config = configuration;
 
-        world = new GameWorld(configuration.n());
+        // Build world with both bonus flags
+        world = new GameWorld(
+                configuration.n(),
+                configuration.proximityBonus(),
+                configuration.twoDWorld()
+        );
         payoffMatrix = world.buildPayoffMatrix();
 
         GameTheoryLP lp = new GameTheoryLP(payoffMatrix, configuration.role());
         lp.solve();
         computerProbabilities = lp.getProbabilities();
-        double gameValue = lp.getGameValue();
+        double gameValue      = lp.getGameValue();
 
         LP computerLpDisplay = lp.getLpFormulation();
-        LP playerLpDisplay = buildPlayerLP(configuration.role(), payoffMatrix);
+        LP playerLpDisplay   = buildPlayerLP(configuration.role(), payoffMatrix);
 
         String playerSymbol   = (configuration.role() == PlayerRole.HIDER) ? "h" : "s";
         String computerSymbol = (configuration.role() == PlayerRole.HIDER) ? "s" : "h";
@@ -75,13 +81,11 @@ public class GameController {
         }
     }
 
-    /**
-     * Called when the human clicks a cell in interactive mode.
-     */
+    /** Called when the human clicks a cell in interactive mode. */
     public void handlePlayerMove(int playerLocation) {
         int computerLocation = chooseByProbability(computerProbabilities);
 
-        int hiderLocation  = (config.role() == PlayerRole.HIDER) ? playerLocation : computerLocation;
+        int hiderLocation  = (config.role() == PlayerRole.HIDER) ? playerLocation  : computerLocation;
         int seekerLocation = (config.role() == PlayerRole.HIDER) ? computerLocation : playerLocation;
 
         boolean caught = (hiderLocation == seekerLocation);
@@ -89,16 +93,13 @@ public class GameController {
 
         resolveRound(playerLocation, computerLocation);
 
-        final int pl = playerLocation;
-        final int cl = computerLocation;
+        final int pl = playerLocation, cl = computerLocation;
         Platform.runLater(() ->
             gameView.showRoundResult(pl, cl, config.role(), caught, payoff)
         );
     }
 
-    /**
-     * Goes back to the setup screen with a fresh GameController.
-     */
+    /** Returns to the setup screen. */
     public void startNewGame() {
         Stage stage = HelloApplication.getPrimaryStage();
         SetupView setupView = new SetupView();
@@ -110,58 +111,63 @@ public class GameController {
     }
 
     private void runSimulation() {
-        Random random = new Random();
-        int n = world.getN();
+        Random random  = new Random();
+        int totalCells = world.getTotalCells();
 
         for (int round = 0; round < 100; round++) {
-            int playerLocation   = random.nextInt(n);
+            // Human player is simulated as a uniformly random player
+            int playerLocation   = random.nextInt(totalCells);
+            // Computer plays its LP-optimal mixed strategy
             int computerLocation = chooseByProbability(computerProbabilities);
             resolveRound(playerLocation, computerLocation);
         }
 
-        Platform.runLater(() ->
-                gameView.update(playerRoundsWon, playerTotalScore, computerRoundsWon, computerTotalScore)
-        );
-        gameView.interactiveMode();
+        // Show final scores and re-enable the grid so the human can keep playing
+        Platform.runLater(() -> {
+            gameView.update(playerRoundsWon, playerTotalScore,
+                            computerRoundsWon, computerTotalScore);
+            gameView.enableGrid();
+        });
     }
 
     private void resolveRound(int playerLocation, int computerLocation) {
-        int hiderLocation  = (config.role() == PlayerRole.HIDER) ? playerLocation : computerLocation;
+        int hiderLocation  = (config.role() == PlayerRole.HIDER) ? playerLocation  : computerLocation;
         int seekerLocation = (config.role() == PlayerRole.HIDER) ? computerLocation : playerLocation;
 
         double hiderPayoff = payoffMatrix[hiderLocation][seekerLocation];
 
         if (hiderLocation == seekerLocation) {
+            // Seeker wins — score = |diagonal penalty|
             if (config.role() == PlayerRole.SEEKER) {
                 playerRoundsWon++;
-                playerTotalScore += (int) Math.abs(hiderPayoff);
+                playerTotalScore  += Math.abs(hiderPayoff);
             } else {
                 computerRoundsWon++;
-                computerTotalScore += (int) Math.abs(hiderPayoff);
+                computerTotalScore += Math.abs(hiderPayoff);
             }
         } else {
+            // Hider wins — score = off-diagonal payoff (may be fractional with proximity)
             if (config.role() == PlayerRole.HIDER) {
                 playerRoundsWon++;
-                playerTotalScore += (int) hiderPayoff;
+                playerTotalScore  += hiderPayoff;
             } else {
                 computerRoundsWon++;
-                computerTotalScore += (int) hiderPayoff;
+                computerTotalScore += hiderPayoff;
             }
         }
 
         if (config.mode().name().equals("INTERACTIVE")) {
-            final int pw = playerRoundsWon, ps = playerTotalScore;
-            final int cw = computerRoundsWon, cs = computerTotalScore;
+            final int    pw = playerRoundsWon,   cw = computerRoundsWon;
+            final double ps = playerTotalScore,  cs = computerTotalScore;
             Platform.runLater(() -> gameView.update(pw, ps, cw, cs));
         }
     }
 
     private int chooseByProbability(double[] probabilities) {
-        double rand       = Math.random();
-        double cumulative = 0.0;
+        double rand = Math.random(), cum = 0.0;
         for (int i = 0; i < probabilities.length; i++) {
-            cumulative += probabilities[i];
-            if (rand <= cumulative) return i;
+            cum += probabilities[i];
+            if (rand <= cum) return i;
         }
         return probabilities.length - 1;
     }
@@ -196,11 +202,12 @@ public class GameController {
     }
 
     public void resetScores() {
-        playerRoundsWon  = 0;
-        playerTotalScore = 0;
+        playerRoundsWon    = 0;
+        playerTotalScore   = 0.0;
         computerRoundsWon  = 0;
-        computerTotalScore = 0;
-        if (gameView != null)
-            gameView.update(0, 0, 0, 0);
+        computerTotalScore = 0.0;
+        if (gameView != null) gameView.update(0, 0.0, 0, 0.0);
     }
+
+    public GameWorld getWorld() { return world; }
 }

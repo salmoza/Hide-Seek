@@ -21,7 +21,7 @@ import java.util.Objects;
 public class GameViewMockApplication extends Application {
     @Override
     public void start(Stage stage) {
-        InputConfiguration configuration = new InputConfiguration(8, PlayerRole.HIDER, GameMode.SIMULATION);
+        InputConfiguration configuration = new InputConfiguration(8, PlayerRole.HIDER, GameMode.SIMULATION, false, false);
 
         List<CellDifficulty> cellDifficulties = List.of(
                 CellDifficulty.EASY,

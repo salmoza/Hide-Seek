@@ -1,30 +1,22 @@
 package com.example.hideseek.ui;
 
 import com.example.hideseek.controller.GameController;
-import com.example.hideseek.ui.config.InputConfiguration;
 import com.example.hideseek.ui.config.GameMode;
+import com.example.hideseek.ui.config.InputConfiguration;
 import com.example.hideseek.ui.config.PlayerRole;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.Spinner;
-import javafx.scene.control.ToggleGroup;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
 public class SetupView extends VBox {
-    GameController gameController ;
+
+    GameController gameController;
     Spinner<Integer> nSpinner;
     ToggleGroup roleGroup;
-    Label roleLabel;
-    HBox roleOptions;
     ToggleGroup modeGroup;
-    HBox modeOptions;
-    Label modeLabel;
-    ToggleGroup displayGroup; // for linear world or 2d world
+    CheckBox proximityCheckBox;
+    CheckBox twoDCheckBox;
     Button generateGame;
 
     public SetupView() {
@@ -42,123 +34,145 @@ public class SetupView extends VBox {
         VBox setupCard = new VBox(14);
         setupCard.getStyleClass().add("setup-card");
 
+        // ── N spinner ─────────────────────────────────────────────────────
         Label nLabel = new Label("Number (N):");
         nLabel.getStyleClass().add("section-label");
 
-        nSpinner = new Spinner<>(1, 100, 4); // just random values i chose
-        nSpinner.setEditable(true);
-        VBox nSection = new VBox(6, nLabel, nSpinner);
+        Label nHint = new Label("1D: N cells in a line.  2D: N×N grid (e.g. N=4 → 4×4 = 16 cells)");
+        nHint.getStyleClass().add("subtitle-label");
+        nHint.setWrapText(true);
 
+        nSpinner = new Spinner<>(1, 20, 4);
+        nSpinner.setEditable(true);
+        VBox nSection = new VBox(4, nLabel, nHint, nSpinner);
+
+        // ── Role ──────────────────────────────────────────────────────────
         roleGroup = new ToggleGroup();
-        roleLabel = new Label("Role:");
+        Label roleLabel = new Label("Role:");
         roleLabel.getStyleClass().add("section-label");
 
-        RadioButton hider = createRadioCard(
-                "Hider",
-                "You hide from the seeker",
-                PlayerRole.HIDER
-        );
+        RadioButton hider  = createRadioCard("Hider",  "You hide from the seeker", PlayerRole.HIDER);
+        RadioButton seeker = createRadioCard("Seeker", "You search for the hider", PlayerRole.SEEKER);
         hider.setSelected(true);
         hider.setToggleGroup(roleGroup);
-
-        RadioButton seeker = createRadioCard(
-                "Seeker",
-                "You search for the hider",
-                PlayerRole.SEEKER
-        );
         seeker.setToggleGroup(roleGroup);
 
-        roleOptions = new HBox(12, hider, seeker);
-        HBox.setHgrow(hider, Priority.ALWAYS);
+        HBox roleOptions = new HBox(12, hider, seeker);
+        HBox.setHgrow(hider,  Priority.ALWAYS);
         HBox.setHgrow(seeker, Priority.ALWAYS);
         VBox roleSection = new VBox(6, roleLabel, roleOptions);
 
+        // ── Mode ──────────────────────────────────────────────────────────
         modeGroup = new ToggleGroup();
-        modeLabel = new Label("Mode:");
+        Label modeLabel = new Label("Mode:");
         modeLabel.getStyleClass().add("section-label");
 
-        RadioButton interactive = createRadioCard(
-                "Interactive",
-                "Play manually in real time",
-                GameMode.INTERACTIVE
-        );
+        RadioButton interactive = createRadioCard("Interactive", "Play manually in real time",      GameMode.INTERACTIVE);
+        RadioButton simulation  = createRadioCard("Simulation",  "Run automated rounds quickly",    GameMode.SIMULATION);
         interactive.setSelected(true);
         interactive.setToggleGroup(modeGroup);
-
-        RadioButton simulation = createRadioCard(
-                "Simulation",
-                "Run automated rounds quickly",
-                GameMode.SIMULATION
-        );
         simulation.setToggleGroup(modeGroup);
 
-        modeOptions = new HBox(12, interactive, simulation);
+        HBox modeOptions = new HBox(12, interactive, simulation);
         HBox.setHgrow(interactive, Priority.ALWAYS);
-        HBox.setHgrow(simulation, Priority.ALWAYS);
+        HBox.setHgrow(simulation,  Priority.ALWAYS);
         VBox modeSection = new VBox(6, modeLabel, modeOptions);
 
+        // ── Bonus Features ────────────────────────────────────────────────
+        Label bonusLabel = new Label("Bonus Features:");
+        bonusLabel.getStyleClass().add("section-label");
+
+        // Proximity Score
+        proximityCheckBox = new CheckBox("Enable Proximity Score");
+        proximityCheckBox.getStyleClass().add("toggle-card");
+        proximityCheckBox.setMaxWidth(Double.MAX_VALUE);
+
+        Label proximityDesc = new Label(
+            "Hider's escape score is reduced when the seeker is nearby:\n" +
+            "  • 1 cell away  →  score × 0.5\n" +
+            "  • 2 cells away →  score × 0.75\n" +
+            "  • 3+ cells away →  score × 1.0 (no penalty)"
+        );
+        proximityDesc.getStyleClass().add("subtitle-label");
+        proximityDesc.setWrapText(true);
+
+        // 2D World
+        twoDCheckBox = new CheckBox("Enable 2D World");
+        twoDCheckBox.getStyleClass().add("toggle-card");
+        twoDCheckBox.setMaxWidth(Double.MAX_VALUE);
+
+        Label twoDDesc = new Label(
+            "Arranges the world as an N×N grid instead of a line.\n" +
+            "Distance is measured using Manhattan distance.\n" +
+            "Works together with Proximity Score."
+        );
+        twoDDesc.getStyleClass().add("subtitle-label");
+        twoDDesc.setWrapText(true);
+
+        VBox bonusSection = new VBox(8,
+            bonusLabel,
+            proximityCheckBox, proximityDesc,
+            twoDCheckBox,      twoDDesc
+        );
+
+        // ── Generate button ───────────────────────────────────────────────
         generateGame = new Button("Generate Game");
         generateGame.getStyleClass().add("generate-btn");
-        HBox.setHgrow(generateGame, Priority.ALWAYS);
         generateGame.setMaxWidth(Double.MAX_VALUE);
 
         generateGame.setOnMouseClicked(e -> {
-            // collect input and move to game view
-            RadioButton selectedRoleButton = (RadioButton) roleGroup.getSelectedToggle();
-            RadioButton selectedModeButton = (RadioButton) modeGroup.getSelectedToggle();
-            int n = nSpinner.getValue();
-            InputConfiguration config = new InputConfiguration(n, (PlayerRole) selectedRoleButton.getUserData(), (GameMode) selectedModeButton.getUserData());
-            // instruct the scene to load the next view and send the config to the model to handle logic
-            // for ease of development decouple both by a controller views talk to controller model talks to controller
-            //TODO inject controller somehow
+            RadioButton selectedRole = (RadioButton) roleGroup.getSelectedToggle();
+            RadioButton selectedMode = (RadioButton) modeGroup.getSelectedToggle();
+            int     n         = nSpinner.getValue();
+            boolean proximity = proximityCheckBox.isSelected();
+            boolean twoD      = twoDCheckBox.isSelected();
+
+            InputConfiguration config = new InputConfiguration(
+                    n,
+                    (PlayerRole) selectedRole.getUserData(),
+                    (GameMode)   selectedMode.getUserData(),
+                    proximity,
+                    twoD
+            );
             gameController.handleInputConfig(config);
         });
 
-        // I will use this to centre the button
-        HBox buttonWrapper = new HBox(12, generateGame);
+        HBox buttonWrapper = new HBox(generateGame);
         buttonWrapper.setMaxWidth(Double.MAX_VALUE);
         buttonWrapper.setAlignment(Pos.CENTER);
 
-        // TODO move these into action listener method
-        roleGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
-            if (oldToggle instanceof RadioButton oldOption)
-                oldOption.getStyleClass().remove("role-selected");
-            if (newToggle instanceof RadioButton newOption)
-                newOption.getStyleClass().add("role-selected");
+        // ── Highlight listeners ───────────────────────────────────────────
+        roleGroup.selectedToggleProperty().addListener((obs, o, nw) -> {
+            if (o  instanceof RadioButton rb) rb.getStyleClass().remove("role-selected");
+            if (nw instanceof RadioButton rb) rb.getStyleClass().add("role-selected");
         });
-
-        modeGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
-            if (oldToggle instanceof RadioButton oldOption)
-                oldOption.getStyleClass().remove("mode-selected");
-            if (newToggle instanceof RadioButton newOption)
-                newOption.getStyleClass().add("mode-selected");
+        modeGroup.selectedToggleProperty().addListener((obs, o, nw) -> {
+            if (o  instanceof RadioButton rb) rb.getStyleClass().remove("mode-selected");
+            if (nw instanceof RadioButton rb) rb.getStyleClass().add("mode-selected");
         });
-
         hider.getStyleClass().add("role-selected");
         interactive.getStyleClass().add("mode-selected");
 
-        setupCard.getChildren().addAll(nSection, roleSection, modeSection, buttonWrapper);
+        setupCard.getChildren().addAll(
+            nSection, roleSection, modeSection, bonusSection, buttonWrapper
+        );
         getChildren().addAll(titleLabel, subtitleLabel, setupCard);
     }
 
-    // method for creating a simple radio button
-    // the button will look like a card
-    private RadioButton createRadioCard(String title, String subTitle, Enum userData) {
-        Label titleLabel = new Label(title);
-        Label subtitileLabel = new Label(subTitle);
+    private RadioButton createRadioCard(String title, String subTitle, Enum<?> userData) {
+        Label tl = new Label(title);
+        Label sl = new Label(subTitle);
+        tl.getStyleClass().add("toggle-card-label");
+        sl.getStyleClass().add("toggle-card-sublabel");
 
-        titleLabel.getStyleClass().add("toggle-card-label");
-        subtitileLabel.getStyleClass().add("toggle-card-sublabel");
+        VBox content = new VBox(4, tl, sl);
+        content.setPadding(new Insets(4, 0, 4, 0));
 
-        VBox buttonContent = new VBox(4, titleLabel, subtitileLabel);
-        buttonContent.setPadding(new Insets(4, 0, 4, 0));
-
-        RadioButton radioButton = new RadioButton();
-        radioButton.setGraphic(buttonContent);
-        radioButton.setMaxWidth(Double.MAX_VALUE);
-        radioButton.getStyleClass().add("toggle-card");
-        radioButton.setUserData(userData);
-
-        return radioButton;
+        RadioButton rb = new RadioButton();
+        rb.setGraphic(content);
+        rb.setMaxWidth(Double.MAX_VALUE);
+        rb.getStyleClass().add("toggle-card");
+        rb.setUserData(userData);
+        return rb;
     }
 }

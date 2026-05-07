@@ -1,41 +1,44 @@
 package com.example.hideseek.model;
-import com.example.hideseek.ui.config.CellDifficulty;
 
-import java.security.SecureRandom;
 import java.util.Random;
 
+import com.example.hideseek.ui.config.CellDifficulty;
 
-// Represents the linear world of N places.
-// Each place has a randomly assigned difficulty and score.
 
 public class GameWorld {
 
-    private final int n;
-    private final CellDifficulty[] difficulties;
-    private final int[] scores; // hider's winning score at each place
+    private final int n;               // side length (1D: n cells, 2D: n×n cells)
+    private final int totalCells;      // n in 1D, n*n in 2D
+    private final boolean proximityBonus;
+    private final boolean twoD;
 
-    // Score constants
-    private static final int NEUTRAL_SCORE = 1;  // diagonal = -1, off-diagonal = 1
-    private static final int EASY_SCORE    = 2;  // diagonal = -1, off-diagonal = 2
-    private static final int HARD_SCORE    = 1;  // diagonal = -3, off-diagonal = 1
-    private static final int HARD_DIAGONAL = -3;
+    private final CellDifficulty[] difficulties;
+    private final int[]            scores;
+
+    private static final int NEUTRAL_SCORE    = 1;
+    private static final int EASY_SCORE       = 2;
+    private static final int HARD_SCORE       = 1;
+    private static final int HARD_DIAGONAL    = -3;
     private static final int DEFAULT_DIAGONAL = -1;
 
-    public GameWorld(int n) {
-        this.n = n;
-        this.difficulties = new CellDifficulty[n];
-        this.scores = new int[n];
+    public GameWorld(int n, boolean proximityBonus, boolean twoD) {
+        this.n              = n;
+        this.twoD           = twoD;
+        this.proximityBonus = proximityBonus;
+        this.totalCells     = twoD ? n * n : n;
+        this.difficulties   = new CellDifficulty[totalCells];
+        this.scores         = new int[totalCells];
         generate();
     }
 
-    // Randomly assigns a difficulty and score to each place.
+    public GameWorld(int n, boolean proximityBonus) { this(n, proximityBonus, false); }
+    public GameWorld(int n)                         { this(n, false, false); }
 
     private void generate() {
-        Random random = new Random();
-        CellDifficulty[] types = CellDifficulty.values(); // EASY, NEUTRAL, HARD
-
-        for (int i = 0; i < n; i++) {
-            difficulties[i] = types[random.nextInt(types.length)];
+        Random rng = new Random();
+        CellDifficulty[] types = CellDifficulty.values();
+        for (int i = 0; i < totalCells; i++) {
+            difficulties[i] = types[rng.nextInt(types.length)];
             scores[i] = switch (difficulties[i]) {
                 case NEUTRAL -> NEUTRAL_SCORE;
                 case EASY    -> EASY_SCORE;
@@ -44,40 +47,57 @@ public class GameWorld {
         }
     }
 
-    /*****
-     * Builds the N×N hider payoff matrix from the world.
-
-     * Matrix[i][j] = hider's payoff when hider is at i, seeker is at j:
-     *   - if i == j → hider is caught → negative diagonal value
-     *   - if i != j → hider is safe  → hider's score at place i
+    /**
+     * Builds the totalCells × totalCells hider payoff matrix.
+     *
+     * matrix[i][j]:
+     *   i == j  → hider caught → diagonal penalty
+     *   i != j  → hider escapes → scores[i] * proximityMultiplier(distance(i,j))
      */
     public double[][] buildPayoffMatrix() {
-        double[][] matrix = new double[n][n];
-
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
+        double[][] matrix = new double[totalCells][totalCells];
+        for (int i = 0; i < totalCells; i++) {
+            for (int j = 0; j < totalCells; j++) {
                 if (i == j) {
-                    // Hider is caught — penalty depends on difficulty
                     matrix[i][j] = (difficulties[i] == CellDifficulty.HARD)
-                            ? HARD_DIAGONAL
-                            : DEFAULT_DIAGONAL;
+                            ? HARD_DIAGONAL : DEFAULT_DIAGONAL;
                 } else {
-                    // Hider is safe — wins their place's score
-                    matrix[i][j] = scores[i];
+                    double base = scores[i];
+                    if (proximityBonus) {
+                        base *= proximityMultiplier(distance(i, j));
+                    }
+                    matrix[i][j] = base;
                 }
             }
         }
         return matrix;
     }
 
+    /** Distance between cell i and cell j (1D absolute or 2D Manhattan). */
+    public int distance(int i, int j) {
+        if (!twoD) return Math.abs(i - j);
+        int ri = i / n, ci = i % n;
+        int rj = j / n, cj = j % n;
+        return Math.abs(ri - rj) + Math.abs(ci - cj);
+    }
 
-    public int getN() { return n; }
+    /** Converts a flat cell index to (row, col) — only meaningful in 2D. */
+    public int[] toRowCol(int index) {
+        return new int[]{ index / n, index % n };
+    }
 
+    public static double proximityMultiplier(int distance) {
+        if (distance == 1) return 0.50;
+        if (distance == 2) return 0.75;
+        return 1.00;
+    }
+
+    public int getN()                         { return n; }
+    public int getTotalCells()                { return totalCells; }
+    public boolean isTwoD()                   { return twoD; }
+    public boolean isProximityBonus()         { return proximityBonus; }
     public CellDifficulty[] getDifficulties() { return difficulties; }
-
-    public int[] getScores() { return scores; }
-
-    public CellDifficulty getDifficulty(int index) { return difficulties[index]; }
-
-    public int getScore(int index) { return scores[index]; }
+    public int[] getScores()                  { return scores; }
+    public CellDifficulty getDifficulty(int i){ return difficulties[i]; }
+    public int getScore(int i)                { return scores[i]; }
 }

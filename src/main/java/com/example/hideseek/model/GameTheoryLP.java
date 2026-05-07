@@ -6,12 +6,6 @@ import com.example.lpsolver.simplexSolver.DS.Matrix;
 import com.example.lpsolver.simplexSolver.DS.Vector;
 import java.util.*;
 
-//  Formulates and solves the Hide & Seek game as a Linear Programming problem.
-//  The game is a zero-sum game. We solve the COMPUTER's optimal mixed strategy.
-
-//   If human is HIDER → computer is SEEKER → computer minimizes its max loss ── minimize v
-//   If human is SEEKER → computer is HIDER → computer maximizes its min gain ── maximize v
-
 
 public class GameTheoryLP {
 

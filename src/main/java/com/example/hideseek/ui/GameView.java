@@ -1,35 +1,39 @@
 package com.example.hideseek.ui;
 
+import java.util.List;
+
 import com.example.hideseek.controller.GameController;
+import com.example.hideseek.model.GameWorld;
 import com.example.hideseek.ui.LP.LP;
 import com.example.hideseek.ui.config.CellDifficulty;
 import com.example.hideseek.ui.config.InputConfiguration;
 import com.example.hideseek.ui.config.PlayerRole;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-import java.util.List;
-
 public class GameView extends StackPane {
 
-    ResultView           resultView;
-    OneDimensionalWorld  oneDimensionalWorld;
-    PayoffMatrix         payoffMatrix;
-    LPView               playerLp;
-    LPSolutionView       computerLp;
+    private final ResultView  resultView;
+    private final InputConfiguration config;
+    private final GameWorld   world;
 
-    // Overlay container — sits on top of everything in the StackPane
+    // Grid — one of these is non-null
+    private OneDimensionalWorld oneDWorld;
+    private TwoDimensionalWorld twoDWorld;
+
     private final VBox overlayContainer;
 
     public GameView(InputConfiguration configuration,
                     List<CellDifficulty> cellDifficulties,
                     double[][] payoffMatrix,
-                    LP playerlp,
+                    LP playerLp,
                     String playerSymbol,
                     LP computerLp,
                     String computerSymbol,
@@ -37,137 +41,136 @@ public class GameView extends StackPane {
                     double[] probabilities,
                     GameController controller) {
 
-        // ── Build inner content ───────────────────────────────────────────
-        VBox content = new VBox(12);
-        content.getStyleClass().add("game-view");
-        content.setPadding(new Insets(12));
-        content.setSpacing(12);
-        content.setFillWidth(true);
+        this.config = configuration;
+        this.world  = controller.getWorld();
 
         resultView = new ResultView(configuration.role(), controller);
         resultView.setMaxWidth(Double.MAX_VALUE);
 
-        // Pass the controller to OneDimensionalWorld so cells can fire handlePlayerMove
-        oneDimensionalWorld = new OneDimensionalWorld(
-                configuration.n(), cellDifficulties, configuration.role(), controller);
+        // ── World grid ────────────────────────────────────────────────────
+        Node worldNode;
+        if (configuration.twoDWorld()) {
+            twoDWorld = new TwoDimensionalWorld(
+                    configuration.n(), cellDifficulties, configuration.role(), controller);
+            worldNode = twoDWorld;
+        } else {
+            oneDWorld = new OneDimensionalWorld(
+                    configuration.n(), cellDifficulties, configuration.role(), controller);
+            worldNode = oneDWorld;
+        }
 
-        this.payoffMatrix = new PayoffMatrix(payoffMatrix, configuration.role());
+        ScrollPane worldScroll = scroll(worldNode, "world-scroll");
+        worldScroll.setFitToHeight(!configuration.twoDWorld());
 
-        ScrollPane worldScrollPane = new ScrollPane(oneDimensionalWorld);
-        worldScrollPane.getStyleClass().addAll("game-scroll", "world-scroll");
-        worldScrollPane.setFitToHeight(true);
-        worldScrollPane.setFitToWidth(true);
-        worldScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        worldScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        worldScrollPane.setMaxWidth(Double.MAX_VALUE);
+        // ── Payoff matrix ─────────────────────────────────────────────────
+        PayoffMatrix pm         = new PayoffMatrix(payoffMatrix, configuration.role());
+        ScrollPane payoffScroll = scroll(pm, "payoff-scroll");
 
-        ScrollPane payOffScroll = new ScrollPane(this.payoffMatrix);
-        payOffScroll.getStyleClass().addAll("game-scroll", "payoff-scroll");
-        payOffScroll.setFitToWidth(true);
-        payOffScroll.setFitToHeight(true);
-        payOffScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        payOffScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        payOffScroll.setMaxWidth(Double.MAX_VALUE);
-
-        this.playerLp   = new LPView(playerlp, playerSymbol);
-        this.computerLp = new LPSolutionView(computerLp, computerSymbol, optimalValue, probabilities);
-
-        ScrollPane playerLpScroll = new ScrollPane(this.playerLp);
-        playerLpScroll.getStyleClass().addAll("game-scroll", "game-sidebar-scroll");
-        playerLpScroll.setFitToWidth(true);
-        playerLpScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-
-        ScrollPane computerLpScroll = new ScrollPane(this.computerLp);
-        computerLpScroll.getStyleClass().addAll("game-scroll", "game-sidebar-scroll");
-        computerLpScroll.setFitToWidth(true);
-        computerLpScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        // ── LP tabs ───────────────────────────────────────────────────────
+        LPView         lpView     = new LPView(playerLp, playerSymbol);
+        LPSolutionView lpSolution = new LPSolutionView(computerLp, computerSymbol, optimalValue, probabilities);
 
         TabPane tabPane = new TabPane();
         tabPane.setMaxWidth(Double.MAX_VALUE);
+        Tab playerTab = new Tab("Player's LP",   scroll(lpView,     "game-sidebar-scroll"));
+        Tab compTab   = new Tab("Computer's LP", scroll(lpSolution, "game-sidebar-scroll"));
+        playerTab.setClosable(false);
+        compTab.setClosable(false);
+        tabPane.getTabs().addAll(playerTab, compTab);
 
-        Tab playerLpTab = new Tab("Player's LP");
-        playerLpTab.setContent(playerLpScroll);
-        playerLpTab.setClosable(false);
-
-        Tab computerLpTab = new Tab("Computer's LP");
-        computerLpTab.setContent(computerLpScroll);
-        computerLpTab.setClosable(false);
-
-        tabPane.getTabs().addAll(playerLpTab, computerLpTab);
-
-        VBox inner = new VBox(12, resultView, worldScrollPane, payOffScroll, tabPane);
+        // ── Page layout ───────────────────────────────────────────────────
+        VBox inner = new VBox(12, resultView, worldScroll, payoffScroll, tabPane);
         inner.setFillWidth(true);
-        inner.setMaxWidth(Double.MAX_VALUE);
+        inner.setPadding(new Insets(12));
 
-        ScrollPane pageScroll = new ScrollPane(inner);
-        pageScroll.getStyleClass().addAll("game-scroll", "center-scroll");
+        ScrollPane pageScroll = scroll(inner, "center-scroll");
         pageScroll.setFitToWidth(true);
         pageScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        pageScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
-        content.getChildren().add(pageScroll);
-
-        // ── Overlay (popup layer) ─────────────────────────────────────────
+        // ── Overlay ───────────────────────────────────────────────────────
         overlayContainer = new VBox();
         overlayContainer.setAlignment(Pos.CENTER);
         overlayContainer.setVisible(false);
-        // Semi-transparent dark backdrop
         overlayContainer.setStyle("-fx-background-color: rgba(0,0,0,0.45);");
 
-        // ── Stack both layers ─────────────────────────────────────────────
-        getChildren().addAll(content, overlayContainer);
+        getChildren().addAll(pageScroll, overlayContainer);
     }
 
-    // ── Public API called by GameController ──────────────────────────────
+    // ── Public API ────────────────────────────────────────────────────────
 
-    public void update(int playerRoundsWon, int playerTotalScore,
-                       int computerRoundsWon, int computerTotalScore) {
+    public void update(int playerRoundsWon, double playerTotalScore,
+                       int computerRoundsWon, double computerTotalScore) {
         resultView.update(playerRoundsWon, playerTotalScore, computerRoundsWon, computerTotalScore);
     }
 
-    /**
-     * Disables the world grid (called after simulation finishes so no accidental clicks).
-     */
     public void interactiveMode() {
-        oneDimensionalWorld.disable();
+        disableGrid();
     }
 
-    /**
-     * Shows the round-result popup after an interactive round.
-     * Highlights chosen cells and re-enables the grid when the player
-     * clicks "Next Round".
-     */
+    public void enableGrid() {
+        if (oneDWorld != null) oneDWorld.enable();
+        if (twoDWorld != null) twoDWorld.enable();
+    }
+
     public void showRoundResult(int playerLocation,
                                 int computerLocation,
                                 PlayerRole playerRole,
                                 boolean caught,
                                 double payoff) {
-        // Highlight chosen cells on the grid
-        oneDimensionalWorld.clearHighlights();
+        clearHighlights();
         if (caught) {
-            oneDimensionalWorld.highlightCell(playerLocation, "world-cell-caught");
+            highlightCell(playerLocation, "world-cell-caught");
         } else {
-            oneDimensionalWorld.highlightCell(playerLocation,   "world-cell-player-choice");
-            oneDimensionalWorld.highlightCell(computerLocation, "world-cell-computer-choice");
+            highlightCell(playerLocation,   "world-cell-player-choice");
+            highlightCell(computerLocation, "world-cell-computer-choice");
         }
 
-        // Build popup
         RoundResultPopup popup = new RoundResultPopup(
                 playerLocation,
                 computerLocation,
                 playerRole,
                 caught,
                 payoff,
+                config.proximityBonus(),
+                world,
                 () -> {
-                    // "Next Round" pressed → hide popup, clear highlights, re-enable grid
                     overlayContainer.setVisible(false);
                     overlayContainer.getChildren().clear();
-                    oneDimensionalWorld.clearHighlights();
-                    oneDimensionalWorld.enable();
+                    clearHighlights();
+                    enableGrid();
                 }
         );
 
         overlayContainer.getChildren().setAll(popup);
         overlayContainer.setVisible(true);
+    }
+
+    // ── Grid delegation ───────────────────────────────────────────────────
+
+    private void disableGrid() {
+        if (oneDWorld != null) oneDWorld.disable();
+        if (twoDWorld != null) twoDWorld.disable();
+    }
+
+    private void highlightCell(int index, String css) {
+        if (oneDWorld != null) oneDWorld.highlightCell(index, css);
+        if (twoDWorld != null) twoDWorld.highlightCell(index, css);
+    }
+
+    private void clearHighlights() {
+        if (oneDWorld != null) oneDWorld.clearHighlights();
+        if (twoDWorld != null) twoDWorld.clearHighlights();
+    }
+
+    // ── Helper ────────────────────────────────────────────────────────────
+
+    private ScrollPane scroll(Node content, String cssClass) {
+        ScrollPane sp = new ScrollPane(content);
+        sp.getStyleClass().addAll("game-scroll", cssClass);
+        sp.setFitToWidth(true);
+        sp.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        sp.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        sp.setMaxWidth(Double.MAX_VALUE);
+        return sp;
     }
 }
